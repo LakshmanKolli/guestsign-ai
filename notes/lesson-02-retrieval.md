@@ -19,7 +19,7 @@ Word matching misses meaning:
 - "friend visit at 11 PM" shares no word with "Visitors must leave by 10 PM"
 
 ## My results
-- Retrieval: ___ / 13
-- Answers: ___ / 18
-- Tokens: ___ in, ___ out (Step 1 sent all 5 rules each time)
-- Which misses surprised me, and why: ___
+- Retrieval: 11 / 13 (misses: Q4 music at midnight, Q17 friend visit at 11 PM)
+- Answers: 18 / 18 passed (but see the open question below)
+- Tokens: 2961 in, 1385 out for 18 questions = about 165 in per question. Step 1 used 4061 in for 14 questions = about 290 per question, so roughly 43% less per question even though there are now 30 rules
+- Open question: Q4 retrieved no rules but still passed. Why? (Read the Q4 answer. Did the AI guess from general knowledge, or did my keyword grader accept a weak answer?)
