@@ -1,0 +1,30 @@
+R01 | Quiet hours | Quiet hours are 10 PM to 7 AM. Please keep noise low in rooms and hallways.
+R02 | Pets | Dogs and cats are allowed in designated pet rooms for a $20 per night fee. Maximum 2 pets per room.
+R03 | Check-in and check-out | Check-in is 3 PM. Check-out is 11 AM. Late check-out until 1 PM is $15, subject to availability.
+R04 | Smoking | All rooms are non-smoking. A $150 cleaning fee applies if smoking is found in a room.
+R05 | Parking | Free parking for guests. No parking of trucks or trailers overnight.
+R06 | Wi-Fi | Free Wi-Fi is available in all rooms and in the lobby. The network name and password are printed on the key card sleeve.
+R07 | Housekeeping | Rooms are cleaned daily between 10 AM and 3 PM. Hang the Do Not Disturb sign on the door to skip cleaning.
+R08 | Towels and linens | Extra towels and linens are free. Ask at the front desk.
+R09 | Visitors | Visitors must leave by 10 PM. After 10 PM only registered guests may be in the rooms.
+R10 | ID at check-in | A government-issued photo ID and a payment card are required at check-in.
+R11 | Incidental deposit | A $50 incidental deposit is held at check-in and released at check-out if the room has no damage.
+R12 | Lost and found | Items left behind are kept for 30 days. Contact the front desk to claim them.
+R13 | Key cards | Each room gets two key cards. A replacement key card costs $5.
+R14 | Room occupancy | Maximum 4 guests per room.
+R15 | Front desk hours | The front desk is open 24 hours a day.
+R16 | Luggage storage | Free luggage storage is available on check-out day until 6 PM.
+R17 | Ice and vending | The ice machine and vending machines are on the first floor near the elevator, open 24 hours.
+R18 | Laundry | Coin laundry is on the ground floor, open 7 AM to 9 PM.
+R19 | Accessibility | Accessible rooms and accessible parking spaces are available. Ask when booking.
+R20 | Fire safety | Do not block exits. Tampering with a smoke detector carries a $250 fine.
+R21 | Damage | Guests are responsible for any damage to rooms, furniture or equipment.
+R22 | Children | Children under 12 stay free when using existing bedding.
+R23 | Early check-in | Early check-in before 3 PM is free and subject to availability.
+R24 | EV charging | Two electric vehicle chargers are near the entrance, first come, first served.
+R25 | Packages | The front desk holds packages for guests for up to 7 days.
+R26 | Open flames | Candles, grills and cooking appliances are not allowed in rooms.
+R27 | Door locks | Room doors lock automatically when closed. Report a lost key card to the front desk right away.
+R28 | Emergencies | Dial 911 from any room phone for emergencies. Dial 0 for the front desk.
+R29 | Bicycles | Bicycles may be stored in the lobby storage room. Do not bring them into rooms.
+R30 | Alcohol | Drinking alcohol is not allowed in public areas or in the parking lot.

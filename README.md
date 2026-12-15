@@ -16,7 +16,7 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | Step | What | Result |
 | --- | --- | --- |
 | 1 | Test runner: 14 questions (including 3 unknown-answer and 1 prompt-injection) | 14 / 14 |
-| 2 | RAG retrieval over ~30 rules | in progress |
+| 2 | RAG retrieval over 30 rules (word matching, top 3 rules per question) | built, run `test_rag.py` and record results in notes/ |
 | 3 | Better grading than keyword matching | planned |
 | 4 | Staff dashboard: unanswered questions, top topics | planned |
 | 5 | Security checks: prompt injection and PII | planned |
@@ -26,7 +26,8 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 ```
 pip3 install anthropic
 export ANTHROPIC_API_KEY="your-key"   # never commit your key
-python3 test_runner.py
+python3 test_runner.py   # Step 1: all rules in every prompt
+python3 test_rag.py      # Step 2: only the 3 best rules per question
 ```
 
 ## What I measure
