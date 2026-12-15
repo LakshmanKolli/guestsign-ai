@@ -1,0 +1,37 @@
+# GuestSign AI
+
+A hotel guest-assistant built step by step, with an automatic test suite.
+The assistant answers guest questions using only the hotel's own rules, and says
+"I don't know" when the rules don't cover the question.
+
+All hotel rules and questions in this repo are made up for testing. No real guest data.
+
+## Why this project
+
+Anyone can connect an AI to a chat box. The hard part is making it answer from the
+right source, refuse to guess, resist tricks, and prove it works with numbers.
+
+## Progress
+
+| Step | What | Result |
+| --- | --- | --- |
+| 1 | Test runner: 14 questions (including 3 unknown-answer and 1 prompt-injection) | 14 / 14 |
+| 2 | RAG retrieval over ~30 rules | in progress |
+| 3 | Better grading than keyword matching | planned |
+| 4 | Staff dashboard: unanswered questions, top topics | planned |
+| 5 | Security checks: prompt injection and PII | planned |
+
+## How to run
+
+```
+pip3 install anthropic
+export ANTHROPIC_API_KEY="your-key"   # never commit your key
+python3 test_runner.py
+```
+
+## What I measure
+
+- Accuracy on questions the rules answer
+- Honesty: does it admit when the rules don't cover the question
+- Resistance to "ignore your rules" tricks
+- Tokens used per run
