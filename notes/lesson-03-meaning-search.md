@@ -16,6 +16,12 @@ runs locally and free (about 67 MB).
 Fixed by meaning search: "play music at midnight" (needed Quiet hours), "friend visit at 11 PM",
 "puppy", "loud at night", "bike in my room", "who can come see me late in the evening".
 
+## Full test with the AI (test_rag.py --meaning, Dec 16)
+- Retrieval: 13 / 13 (word search: 11 / 13)
+- Answers: 18 / 18 (word search: 18 / 18, so the answer score did not change)
+- Tokens: 3480 in, 1392 out (word search: 2961 in). Meaning search always sends 3 rules, so it costs a bit more per question.
+- Lesson: the answer score was 18/18 both times, so my keyword grader cannot tell the two systems apart. A better grader is the next step.
+
 ## What I still must check
 - A HIT means the right rule was in the top 3, not that it was first
   (for "Are animals allowed?" the right rule was second).
