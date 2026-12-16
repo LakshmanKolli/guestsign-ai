@@ -30,4 +30,4 @@ Fixed by meaning search: "play music at midnight" (needed Quiet hours), "friend 
 - 19 questions is a small test. More questions will find more weaknesses.
 
 ## My explanation in my own words
-(write 2 sentences: why did "play music at midnight" fail before and work now?)
+"Play music at midnight" failed before because the old search matched exact words, and the question shares no words with the Quiet hours rule, so it found nothing. The new search turns both the question and each rule into numbers that capture meaning, and picks the rules whose numbers are closest, so it finds Quiet hours even though the words differ.
