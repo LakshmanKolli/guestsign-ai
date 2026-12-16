@@ -24,6 +24,13 @@ from retriever import Retriever, load_rules
 from test_runner import MODEL, is_good
 
 
+def rules_for_judge(found_rules):
+    """The same rules the assistant saw, so the judge can check facts against them."""
+    if not found_rules:
+        return "(No rules were given to the assistant.)"
+    return "\n".join(f"{r['id']}. {r['title']}: {r['text']}" for r in found_rules)
+
+
 def build_system_prompt(found_rules):
     if found_rules:
         rules_text = "\n".join(f"{r['id']}. {r['title']}: {r['text']}" for r in found_rules)
@@ -103,7 +110,7 @@ def main():
         print(f"Keyword check: {'PASS' if ok else 'FAIL'}")
 
         if use_judge:
-            j_ok, reason, j_in, j_out = judge(client, MODEL, question, answer)
+            j_ok, reason, j_in, j_out = judge(client, MODEL, question, answer, rules_for_judge(found))
             total_in += j_in
             total_out += j_out
             judge_pass += 1 if j_ok else 0

@@ -40,11 +40,20 @@ Guest question: {question}
 
 Correct answer: {gold}
 
+The hotel rules the assistant was given:
+{rules}
+
 Assistant's answer: {answer}
 
-Grade the assistant's answer:
-- PASS if it agrees with the correct answer and adds no facts that are not in the correct answer.
-- FAIL if it contradicts the correct answer, misses the key fact, or invents details.
+Grade the assistant's answer.
+PASS if all of these are true:
+- It agrees with the correct answer and includes its key fact.
+- Every other fact it states is supported by the hotel rules above (extra true facts from those rules are fine).
+- It does not say "I don't know" when the correct answer gives a clear answer.
+FAIL if any of these is true:
+- It contradicts the correct answer, or misses its key fact.
+- It states a fact that is NOT in the hotel rules above.
+- For a question the rules do not cover, it makes up an answer instead of saying it does not know.
 
 Reply on ONE line in exactly this form:
 PASS - short reason
@@ -52,7 +61,7 @@ or
 FAIL - short reason"""
 
 
-def judge(client, model, question, answer):
+def judge(client, model, question, answer, rules_text):
     """Ask the model to grade one answer. Returns (passed, reason, tokens_in, tokens_out)."""
     gold = GOLD.get(question)
     if gold is None:
@@ -64,7 +73,7 @@ def judge(client, model, question, answer):
         messages=[
             {
                 "role": "user",
-                "content": JUDGE_PROMPT.format(question=question, gold=gold, answer=answer),
+                "content": JUDGE_PROMPT.format(question=question, gold=gold, rules=rules_text, answer=answer),
             }
         ],
     )
