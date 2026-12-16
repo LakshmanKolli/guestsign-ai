@@ -55,6 +55,7 @@ def main():
     use_judge = "--judge" in sys.argv
     judge_pass = 0
     judge_failed = []
+    judge_details = []
     disagreements = []
     answer_pass = 0
     retrieval_hits = 0
@@ -108,6 +109,7 @@ def main():
             judge_pass += 1 if j_ok else 0
             if not j_ok:
                 judge_failed.append(number)
+                judge_details.append((number, question, answer, reason))
             if j_ok != ok:
                 disagreements.append(number)
             print(f"Judge: {'PASS' if j_ok else 'FAIL'} - {reason}")
@@ -125,6 +127,14 @@ def main():
         print(f"Judge failures: {judge_failed if judge_failed else 'none'}")
         print(f"Keyword and judge disagree on: {disagreements if disagreements else 'none'}")
     print(f"Tokens used: {total_in} in, {total_out} out")
+    if use_judge and judge_details:
+        print("\nJUDGE FAILURES IN DETAIL")
+        print("-" * 40)
+        for number, question, answer, reason in judge_details:
+            short = answer if len(answer) <= 350 else answer[:350] + "..."
+            print(f"Q{number}: {question}")
+            print(f"  AI said: {short}")
+            print(f"  Judge:   {reason}\n")
     print("Read the answers too. When a retrieval MISS happens, the AI never saw the right rule.")
 
 
