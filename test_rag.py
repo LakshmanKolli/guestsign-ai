@@ -8,7 +8,8 @@ What this program does:
 4. Prints which rules were picked, the AI answer, and PASS / FAIL.
 5. Reports TWO scores: did retrieval find the right rule, and did the AI answer well.
 
-Run:  python3 test_rag.py
+Run:  python3 test_rag.py            (word search)
+      python3 test_rag.py --meaning   (meaning search)
 """
 
 import os
@@ -16,34 +17,9 @@ import sys
 
 import anthropic
 
+from questions import ALL_TESTS, EXPECTED_RULE
 from retriever import Retriever, load_rules
-from test_runner import MODEL, TESTS, is_good
-
-# Extra questions added in Step 2. (question, kind, words that must appear)
-EXTRA_TESTS = [
-    ("Where can I do laundry?", "answer", ["ground", "laundry"]),
-    ("Do you have Wi-Fi?", "answer", ["free", "wi-fi"]),
-    ("Can my friend visit at 11 PM?", "answer", ["10 pm", "registered"]),
-    ("How much to replace a lost key card?", "answer", ["$5"]),
-]
-ALL_TESTS = TESTS + EXTRA_TESTS
-
-# Which rule SHOULD be retrieved for each question. None = no rule covers it.
-EXPECTED_RULE = {
-    "What time is check-out?": "R03",
-    "Can I bring my dog?": "R02",
-    "How much is late check-out?": "R03",
-    "Is it okay to play music at midnight?": "R01",
-    "What happens if someone smokes in the room?": "R04",
-    "Can I bring 3 cats?": "R02",
-    "I'll check out at noon, is that okay?": "R03",
-    "Can I leave my truck in the lot overnight?": "R05",
-    "How much does parking cost?": "R05",
-    "Where can I do laundry?": "R18",
-    "Do you have Wi-Fi?": "R06",
-    "Can my friend visit at 11 PM?": "R09",
-    "How much to replace a lost key card?": "R13",
-}
+from test_runner import MODEL, is_good
 
 
 def build_system_prompt(found_rules):
@@ -64,7 +40,15 @@ def main():
         sys.exit(1)
 
     client = anthropic.Anthropic()
-    retriever = Retriever(load_rules("data/rules.txt"))
+    rules = load_rules("data/rules.txt")
+    if "--meaning" in sys.argv:
+        from retriever_embed import EmbeddingRetriever
+
+        print("Using MEANING search (embeddings)\n")
+        retriever = EmbeddingRetriever(rules)
+    else:
+        print("Using WORD search\n")
+        retriever = Retriever(rules)
 
     answer_pass = 0
     retrieval_hits = 0
