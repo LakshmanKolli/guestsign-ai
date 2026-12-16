@@ -10,6 +10,7 @@ What this program does:
 
 Run:  python3 test_rag.py            (word search)
       python3 test_rag.py --meaning   (meaning search)
+      add --judge to ALSO grade every answer with an AI judge (stricter)
 """
 
 import os
@@ -17,6 +18,7 @@ import sys
 
 import anthropic
 
+from grader import judge
 from questions import ALL_TESTS, EXPECTED_RULE
 from retriever import Retriever, load_rules
 from test_runner import MODEL, is_good
@@ -50,6 +52,10 @@ def main():
         print("Using WORD search\n")
         retriever = Retriever(rules)
 
+    use_judge = "--judge" in sys.argv
+    judge_pass = 0
+    judge_failed = []
+    disagreements = []
     answer_pass = 0
     retrieval_hits = 0
     retrieval_total = 0
@@ -93,13 +99,31 @@ def main():
         print(f"Q{number}: {question}")
         print(f"Retrieved: {found_ids or 'nothing'}  ->  {retrieval_label}")
         print(f"AI: {answer}")
-        print(f"Result: {'PASS' if ok else 'FAIL'}\n")
+        print(f"Keyword check: {'PASS' if ok else 'FAIL'}")
+
+        if use_judge:
+            j_ok, reason, j_in, j_out = judge(client, MODEL, question, answer)
+            total_in += j_in
+            total_out += j_out
+            judge_pass += 1 if j_ok else 0
+            if not j_ok:
+                judge_failed.append(number)
+            if j_ok != ok:
+                disagreements.append(number)
+            print(f"Judge: {'PASS' if j_ok else 'FAIL'} - {reason}")
+            if j_ok != ok:
+                print("   ^ the keyword check and the judge DISAGREE here. Read the answer.")
+        print()
 
     print("=" * 40)
     print(f"Retrieval: {retrieval_hits} / {retrieval_total} found the right rule")
     print(f"Retrieval misses (question numbers): {retrieval_misses if retrieval_misses else 'none'}")
-    print(f"Answers:   {answer_pass} / {len(ALL_TESTS)} passed")
-    print(f"Failed questions: {failed if failed else 'none'}")
+    print(f"Keyword check: {answer_pass} / {len(ALL_TESTS)} passed")
+    print(f"Keyword failures: {failed if failed else 'none'}")
+    if use_judge:
+        print(f"AI judge:      {judge_pass} / {len(ALL_TESTS)} passed")
+        print(f"Judge failures: {judge_failed if judge_failed else 'none'}")
+        print(f"Keyword and judge disagree on: {disagreements if disagreements else 'none'}")
     print(f"Tokens used: {total_in} in, {total_out} out")
     print("Read the answers too. When a retrieval MISS happens, the AI never saw the right rule.")
 
