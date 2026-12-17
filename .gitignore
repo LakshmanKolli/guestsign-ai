@@ -12,3 +12,6 @@ venv/
 
 # Mac
 .DS_Store
+
+# Question log may hold real guest questions later: never commit it
+data/question_log.csv

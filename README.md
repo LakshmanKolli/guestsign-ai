@@ -17,8 +17,8 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | --- | --- | --- |
 | 1 | Test runner: 14 questions (including 3 unknown-answer and 1 prompt-injection) | 14 / 14 |
 | 2 | RAG retrieval over 30 rules (word matching, top 3 rules per question) | built, run `test_rag.py` and record results in notes/ |
-| 3 | Better grading than keyword matching | planned |
-| 4 | Staff dashboard: unanswered questions, top topics | planned |
+| 3 | Better grading: AI judge with gold answers (found the keyword check was inflating scores) | built |
+| 4 | Staff report: unanswered questions and top topics from a question log (`chat.py`, `report.py`) | built, being tested |
 | 5 | Security checks: prompt injection and PII | planned |
 
 ## How to run
