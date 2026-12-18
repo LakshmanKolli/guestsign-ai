@@ -28,6 +28,8 @@ pip3 install anthropic
 export ANTHROPIC_API_KEY="your-key"   # never commit your key
 python3 test_runner.py   # Step 1: all rules in every prompt
 python3 test_rag.py      # Step 2: only the 3 best rules per question
+pip3 install flask fastembed anthropic
+python3 app.py           # web page: http://127.0.0.1:5050 (staff report at /staff)
 ```
 
 ## What I measure
