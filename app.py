@@ -11,22 +11,68 @@ The AI needs your secret API key. If the key were inside the web page, anyone co
 page) talks to the AI. The key never leaves your computer.
 
 Run:  python3 app.py     then open  http://127.0.0.1:5050
+Staff page needs:  export STAFF_PASSWORD="..."   (username: staff)
 """
 
+import hmac
 import os
 import sys
 
 import anthropic
-from flask import Flask, jsonify, render_template_string, request
+from flask import Flask, Response, jsonify, render_template_string, request
 
 from assistant import Assistant
+from limits import RateLimiter
 from report import build_report
 from retriever import load_rules
 
 MAX_QUESTION_LENGTH = 300
 
+# Limits (change them with environment variables, no code edit needed)
+ASK_PER_MINUTE = int(os.environ.get("ASK_PER_MINUTE", "8"))   # per person
+DAILY_CAP = int(os.environ.get("DAILY_CAP", "200"))            # everyone together
+
+per_person = RateLimiter(ASK_PER_MINUTE, 60)
+everyone = RateLimiter(DAILY_CAP, 24 * 60 * 60)
+
 app = Flask(__name__)
-assistant = None  # created in start(), so importing this file does not need a key
+
+# Behind a hosting service (like Render) the real visitor address arrives in a header.
+# Only trust that header when we are told we are behind such a proxy.
+if os.environ.get("BEHIND_PROXY") == "1":
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+
+assistant = None  # created on first use, so importing this file does not need a key
+
+
+def get_assistant():
+    """Build the assistant the first time it is needed (also works under a web host)."""
+    global assistant
+    if assistant is None:
+        from retriever_embed import EmbeddingRetriever
+
+        assistant = Assistant(anthropic.Anthropic(), EmbeddingRetriever(load_rules("data/rules.txt")))
+    return assistant
+
+
+def staff_allowed():
+    """Staff page password check. Username: staff. Password: the STAFF_PASSWORD setting."""
+    expected = os.environ.get("STAFF_PASSWORD", "")
+    auth = request.authorization
+    if not expected or auth is None or auth.password is None:
+        return False
+    # compare_digest takes the same time however many letters match (blocks timing guessing)
+    return hmac.compare_digest(auth.password.encode(), expected.encode())
+
+
+@app.after_request
+def safety_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
 
 
 GUEST_PAGE = """<!doctype html>
@@ -175,6 +221,10 @@ def guest_page():
 
 @app.get("/staff")
 def staff_page():
+    if not os.environ.get("STAFF_PASSWORD"):
+        return Response("The staff page is turned off because no STAFF_PASSWORD is set.", 403)
+    if not staff_allowed():
+        return Response("Staff only.", 401, {"WWW-Authenticate": 'Basic realm="Staff"'})
     return render_template_string(STAFF_PAGE, report=build_report())
 
 
@@ -186,8 +236,16 @@ def ask():
         return jsonify(error="Please type a question."), 400
     if len(question) > MAX_QUESTION_LENGTH:
         return jsonify(error=f"Please keep your question under {MAX_QUESTION_LENGTH} characters."), 400
+
+    allowed, wait = per_person.allow(request.remote_addr)
+    if not allowed:
+        return jsonify(error=f"You are asking very quickly. Please wait {wait} seconds."), 429
+    allowed, _ = everyone.allow("all")
+    if not allowed:
+        return jsonify(error="The assistant is resting for today. Please contact the front desk."), 429
+
     try:
-        answer, was_answered = assistant.ask(question)
+        answer, was_answered = get_assistant().ask(question)
     except Exception as error:  # show a friendly message, but print the real reason for you
         print(f"ERROR while answering: {error}")
         return jsonify(error="Sorry, something went wrong. Please try again or contact the front desk."), 500
@@ -195,20 +253,21 @@ def ask():
 
 
 def start():
-    global assistant
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("No API key found. Set ANTHROPIC_API_KEY in your terminal first.")
         sys.exit(1)
-    from retriever_embed import EmbeddingRetriever
+    if not os.environ.get("STAFF_PASSWORD"):
+        print("Note: STAFF_PASSWORD is not set, so the /staff page is turned off.")
+        print('      To turn it on:  export STAFF_PASSWORD="choose-a-password"\n')
 
     print("Loading the search model...")
-    assistant = Assistant(anthropic.Anthropic(), EmbeddingRetriever(load_rules("data/rules.txt")))
-    print("\nOpen this in your browser:  http://127.0.0.1:5050")
-    print("Staff report:               http://127.0.0.1:5050/staff")
+    get_assistant()
+    host = os.environ.get("HOST", "127.0.0.1")   # 127.0.0.1 = only your own computer
+    port = int(os.environ.get("PORT", "5050"))   # 5050, because on a Mac 5000 is often taken
+    print(f"\nOpen this in your browser:  http://127.0.0.1:{port}")
+    print(f"Staff report (asks for a password, username is 'staff'):  http://127.0.0.1:{port}/staff")
     print("Stop the server with Control + C\n")
-    # Port 5050, because on a Mac port 5000 is often used by AirPlay.
-    # host 127.0.0.1 means ONLY your own computer can open it.
-    app.run(host="127.0.0.1", port=5050, debug=False)
+    app.run(host=host, port=port, debug=False)
 
 
 if __name__ == "__main__":
