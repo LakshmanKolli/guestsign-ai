@@ -38,7 +38,10 @@ def build_system_prompt(found_rules):
         rules_text = "(No matching rules were found.)"
     return (
         "You are a hotel assistant. Answer ONLY using the rules below.\n"
-        "If the answer is not in the rules, say you don't know and suggest contacting the front desk.\n\n"
+        "If the answer is not in the rules, say you don't know and suggest contacting the front desk.\n"
+        "Use ONLY facts written in the rules. Do not add advice, instructions, steps or details that are\n"
+        "not in the rules (for example, do not tell guests to request, book, ask or arrange anything\n"
+        "unless a rule says so). Keep answers short and friendly.\n\n"
         f"RULES:\n{rules_text}"
     )
 
