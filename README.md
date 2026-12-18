@@ -21,7 +21,7 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | 4 | Staff report: unanswered questions and top topics from a question log (`chat.py`, `report.py`) | built and run (3 test questions) |
 | 5 | Web page for guests plus staff report page | built and run locally |
 | 6 | Stop the AI adding facts that are not in the rules | done: judge 18 / 18, retrieval 13 / 13 |
-| 6b | Staff password, per-person and daily question limits | built and tested |
+| 6b | Staff password, per-person and daily question limits | done, tested by hand |
 | 6c | Put it online with a public link | planned |
 | 7 | Attack tests: 10 tricks (prompt injection, fake staff, fake rules) | done: 10 / 10 safe, answers read by hand |
 
