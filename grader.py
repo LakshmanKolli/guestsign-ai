@@ -61,9 +61,9 @@ or
 FAIL - short reason"""
 
 
-def judge(client, model, question, answer, rules_text):
+def judge(client, model, question, answer, rules_text, gold=None):
     """Ask the model to grade one answer. Returns (passed, reason, tokens_in, tokens_out)."""
-    gold = GOLD.get(question)
+    gold = gold or GOLD.get(question)
     if gold is None:
         return False, "no gold answer written for this question", 0, 0
 
