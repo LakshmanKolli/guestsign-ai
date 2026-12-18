@@ -20,7 +20,8 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | 3 | Better grading: AI judge with gold answers (found the keyword check was inflating scores) | built |
 | 4 | Staff report: unanswered questions and top topics from a question log (`chat.py`, `report.py`) | built and run (3 test questions) |
 | 5 | Web page for guests plus staff report page | built and run locally |
-| 6 | Stop the AI adding facts that are not in the rules, then deploy with a password and rate limit | next |
+| 6 | Stop the AI adding facts that are not in the rules | done: judge 18 / 18, retrieval 13 / 13 |
+| 6b | Deploy with a password and rate limit | planned |
 | 7 | Security checks: prompt injection and PII | planned |
 
 ## How to run
