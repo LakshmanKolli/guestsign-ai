@@ -19,7 +19,9 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | 2 | RAG retrieval over 30 rules (word matching, top 3 rules per question) | built, run `test_rag.py` and record results in notes/ |
 | 3 | Better grading: AI judge with gold answers (found the keyword check was inflating scores) | built |
 | 4 | Staff report: unanswered questions and top topics from a question log (`chat.py`, `report.py`) | built and run (3 test questions) |
-| 5 | Security checks: prompt injection and PII | planned |
+| 5 | Web page for guests plus staff report page | built and run locally |
+| 6 | Stop the AI adding facts that are not in the rules, then deploy with a password and rate limit | next |
+| 7 | Security checks: prompt injection and PII | planned |
 
 ## How to run
 
