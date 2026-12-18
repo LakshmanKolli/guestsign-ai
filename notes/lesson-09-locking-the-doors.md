@@ -19,3 +19,8 @@
 
 ## Next
 Put the app online with a public link, with the key and password stored in the host's secret settings.
+
+## Spending safety (checked Dec 18)
+- Anthropic API usage is paid with prepaid credits, so the most my key can spend is the balance I have loaded.
+- Auto-reload is OFF in my Console (Settings > Billing), so there is no automatic top-up.
+- Rule: load only a few dollars at a time until the public demo has run safely for a while.
