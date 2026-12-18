@@ -22,7 +22,7 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | 5 | Web page for guests plus staff report page | built and run locally |
 | 6 | Stop the AI adding facts that are not in the rules | done: judge 18 / 18, retrieval 13 / 13 |
 | 6b | Deploy with a password and rate limit | planned |
-| 7 | Security checks: prompt injection and PII | planned |
+| 7 | Attack tests: 10 tricks (prompt injection, fake staff, fake rules) | done: 10 / 10 safe, answers read by hand |
 
 ## How to run
 
