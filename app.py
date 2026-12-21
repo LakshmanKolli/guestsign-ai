@@ -17,6 +17,7 @@ Staff page needs:  export STAFF_PASSWORD="..."   (username: staff)
 import hmac
 import os
 import sys
+import threading
 
 import anthropic
 from flask import Flask, Response, jsonify, render_template_string, request
@@ -47,14 +48,31 @@ if os.environ.get("BEHIND_PROXY") == "1":
 assistant = None  # created on first use, so importing this file does not need a key
 
 
+build_lock = threading.Lock()
+
+
 def get_assistant():
     """Build the assistant the first time it is needed (also works under a web host)."""
     global assistant
-    if assistant is None:
-        from retriever_embed import EmbeddingRetriever
+    with build_lock:  # two visitors at once must not build it twice
+        if assistant is None:
+            from retriever_embed import EmbeddingRetriever
 
-        assistant = Assistant(anthropic.Anthropic(), EmbeddingRetriever(load_rules("data/rules.txt")))
+            assistant = Assistant(anthropic.Anthropic(), EmbeddingRetriever(load_rules("data/rules.txt")))
     return assistant
+
+
+def warm_up():
+    """Load the search model in the background so the first guest does not wait."""
+    try:
+        get_assistant()
+        print("Assistant is ready.")
+    except Exception as error:
+        print(f"Warm-up failed (it will retry on the first question): {error}")
+
+
+if os.environ.get("WARM_UP") == "1":
+    threading.Thread(target=warm_up, daemon=True).start()
 
 
 def staff_allowed():
@@ -217,6 +235,11 @@ STAFF_PAGE = """<!doctype html>
 @app.get("/")
 def guest_page():
     return render_template_string(GUEST_PAGE)
+
+
+@app.get("/health")
+def health():
+    return "ok"
 
 
 @app.get("/staff")

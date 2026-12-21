@@ -15,3 +15,4 @@ venv/
 
 # Question log may hold real guest questions later: never commit it
 data/question_log.csv
+model_cache/

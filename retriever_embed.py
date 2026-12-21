@@ -15,6 +15,8 @@ The model runs on YOUR computer. No API key, no cost. The first run downloads it
 (about 100 MB). After that it works offline.
 """
 
+import os
+
 import numpy as np
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
@@ -33,7 +35,12 @@ class EmbeddingRetriever:
         if embedder is None:
             from fastembed import TextEmbedding  # imported here so Step 1/2 need no install
 
-            embedder = TextEmbedding(model_name=MODEL_NAME)
+            # MODEL_CACHE_DIR lets a web host keep the downloaded model next to the code.
+            embedder = TextEmbedding(
+                model_name=MODEL_NAME,
+                cache_dir=os.environ.get("MODEL_CACHE_DIR") or None,
+                threads=1,  # small servers have little CPU
+            )
         self.embedder = embedder
         # Embed every rule ONCE, up front. Rule text includes the title for extra context.
         texts = [f"{r['title']}: {r['text']}" for r in rules]
