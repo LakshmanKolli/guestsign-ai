@@ -256,6 +256,24 @@ def health():
     return "ok"
 
 
+@app.get("/status")
+def status():
+    """A safe check-up page: shows settings as yes/no and never shows any secret."""
+    import resource
+    import sys as _sys
+
+    return jsonify(
+        assistant_ready=assistant is not None,
+        retriever_setting=os.environ.get("RETRIEVER", "(not set = meaning search)"),
+        api_key_is_set=bool(os.environ.get("ANTHROPIC_API_KEY")),
+        api_key_length=len(os.environ.get("ANTHROPIC_API_KEY", "")),
+        staff_password_is_set=bool(os.environ.get("STAFF_PASSWORD")),
+        behind_proxy=os.environ.get("BEHIND_PROXY"),
+        memory_used_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+        python=_sys.version.split()[0],
+    )
+
+
 @app.get("/staff")
 def staff_page():
     if not os.environ.get("STAFF_PASSWORD"):
@@ -284,7 +302,10 @@ def ask():
     try:
         answer, was_answered = get_assistant().ask(question)
     except Exception as error:  # show a friendly message, but print the real reason for you
-        print(f"ERROR while answering: {error}")
+        import traceback
+
+        print(f"ERROR while answering: {error!r}", flush=True)
+        traceback.print_exc()
         return jsonify(error="Sorry, something went wrong. Please try again or contact the front desk."), 500
     return jsonify(answer=answer, answered=was_answered)
 
