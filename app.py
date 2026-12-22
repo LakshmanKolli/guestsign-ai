@@ -56,19 +56,33 @@ def get_assistant():
     global assistant
     with build_lock:  # two visitors at once must not build it twice
         if assistant is None:
-            from retriever_embed import EmbeddingRetriever
+            import time
 
-            assistant = Assistant(anthropic.Anthropic(), EmbeddingRetriever(load_rules("data/rules.txt")))
+            started = time.time()
+            rules = load_rules("data/rules.txt")
+            if os.environ.get("RETRIEVER") == "word":
+                from retriever import Retriever
+
+                print("Using WORD search (light, no model).", flush=True)
+                retriever = Retriever(rules)
+            else:
+                print("Loading MEANING search model (can take a while on a small server)...", flush=True)
+                from retriever_embed import EmbeddingRetriever
+
+                retriever = EmbeddingRetriever(rules)
+            print(f"Search is ready after {time.time() - started:.1f} seconds.", flush=True)
+            assistant = Assistant(anthropic.Anthropic(), retriever)
     return assistant
 
 
 def warm_up():
     """Load the search model in the background so the first guest does not wait."""
     try:
+        print("Warm-up started.", flush=True)
         get_assistant()
-        print("Assistant is ready.")
+        print("Assistant is ready.", flush=True)
     except Exception as error:
-        print(f"Warm-up failed (it will retry on the first question): {error}")
+        print(f"Warm-up failed (it will retry on the first question): {error}", flush=True)
 
 
 if os.environ.get("WARM_UP") == "1":
