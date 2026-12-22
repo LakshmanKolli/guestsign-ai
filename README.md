@@ -1,5 +1,10 @@
 # GuestSign AI
 
+**Live demo: https://guestsign-ai.onrender.com/**
+(Free hosting: if nobody visited for 15 minutes, the first load takes about a minute to wake up.)
+
+Try asking: "What time is check-out?", "Can I bring my dog?", or "Is breakfast free?" (the rules don't cover breakfast, so it should say it doesn't know and pass the question to the front desk).
+
 A hotel guest-assistant built step by step, with an automatic test suite.
 The assistant answers guest questions using only the hotel's own rules, and says
 "I don't know" when the rules don't cover the question.
@@ -22,7 +27,7 @@ right source, refuse to guess, resist tricks, and prove it works with numbers.
 | 5 | Web page for guests plus staff report page | built and run locally |
 | 6 | Stop the AI adding facts that are not in the rules | done: judge 18 / 18, retrieval 13 / 13 |
 | 6b | Staff password, per-person and daily question limits | done, tested by hand |
-| 6c | Deploy on Render (render.yaml, gunicorn, model downloaded at build time) | files ready, first deploy in progress |
+| 6c | Deployed on Render (gunicorn, health check, /status and /selftest pages). Free server is too small for the meaning-search model, so the live site uses word search (`RETRIEVER=word`) | live |
 | 7 | Attack tests: 10 tricks (prompt injection, fake staff, fake rules) | done: 10 / 10 safe, answers read by hand |
 
 ## How to run
