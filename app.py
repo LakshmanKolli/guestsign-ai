@@ -71,7 +71,7 @@ def get_assistant():
 
                 retriever = EmbeddingRetriever(rules)
             print(f"Search is ready after {time.time() - started:.1f} seconds.", flush=True)
-            assistant = Assistant(anthropic.Anthropic(), retriever)
+            assistant = Assistant(anthropic.Anthropic(timeout=30, max_retries=1), retriever)
     return assistant
 
 
@@ -274,6 +274,33 @@ def status():
     )
 
 
+@app.get("/selftest")
+def selftest():
+    """Staff only. Makes one tiny real call to the AI and reports what happened."""
+    if not staff_allowed():
+        return Response("Login needed.", 401, {"WWW-Authenticate": 'Basic realm="Staff"'})
+    import time
+
+    result = {}
+    began = time.time()
+    try:
+        client = anthropic.Anthropic(timeout=30, max_retries=0)
+        reply = client.messages.create(
+            model="claude-haiku-5-5",
+            max_tokens=200,
+            messages=[{"role": "user", "content": "Say the single word: pong"}],
+        )
+        result["ok"] = True
+        result["reply"] = "".join(b.text for b in reply.content if b.type == "text").strip()
+    except Exception as error:
+        result["ok"] = False
+        result["error_type"] = type(error).__name__
+        result["error"] = str(error)[:300]
+    result["seconds"] = round(time.time() - began, 1)
+    result["warm_up_setting"] = os.environ.get("WARM_UP")
+    return jsonify(result)
+
+
 @app.get("/staff")
 def staff_page():
     if not os.environ.get("STAFF_PASSWORD"):
@@ -299,8 +326,13 @@ def ask():
     if not allowed:
         return jsonify(error="The assistant is resting for today. Please contact the front desk."), 429
 
+    import time
+
+    began = time.time()
+    print("Question received.", flush=True)
     try:
         answer, was_answered = get_assistant().ask(question)
+        print(f"Answered in {time.time() - began:.1f} seconds.", flush=True)
     except Exception as error:  # show a friendly message, but print the real reason for you
         import traceback
 
