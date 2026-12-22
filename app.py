@@ -48,7 +48,19 @@ if os.environ.get("BEHIND_PROXY") == "1":
 assistant = None  # created on first use, so importing this file does not need a key
 
 
-build_lock = threading.Lock()
+build_lock = threading.RLock()
+client_lock = threading.Lock()
+shared_client = None
+
+
+def get_client():
+    """One AI connection for the whole site, made once. Two threads setting it up at the
+    same moment crashed Python's import system, so creation is behind a lock."""
+    global shared_client
+    with client_lock:
+        if shared_client is None:
+            shared_client = anthropic.Anthropic(timeout=30, max_retries=1)
+    return shared_client
 
 
 def get_assistant():
@@ -71,7 +83,7 @@ def get_assistant():
 
                 retriever = EmbeddingRetriever(rules)
             print(f"Search is ready after {time.time() - started:.1f} seconds.", flush=True)
-            assistant = Assistant(anthropic.Anthropic(timeout=30, max_retries=1), retriever)
+            assistant = Assistant(get_client(), retriever)
     return assistant
 
 
@@ -84,6 +96,9 @@ def warm_up():
     except Exception as error:
         print(f"Warm-up failed (it will retry on the first question): {error}", flush=True)
 
+
+if os.environ.get("ANTHROPIC_API_KEY"):
+    get_client()  # made now, in the main thread, before any background work starts
 
 if os.environ.get("WARM_UP") == "1":
     threading.Thread(target=warm_up, daemon=True).start()
@@ -284,7 +299,7 @@ def selftest():
     result = {}
     began = time.time()
     try:
-        client = anthropic.Anthropic(timeout=30, max_retries=0)
+        client = get_client()
         reply = client.messages.create(
             model="claude-haiku-5-5",
             max_tokens=200,
